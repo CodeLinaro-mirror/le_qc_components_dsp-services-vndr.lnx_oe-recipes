@@ -20,9 +20,12 @@ SRC_URI     += "file://dsp.service"
 
 S = "${WORKDIR}/vendor/qcom/opensource/dsp-kernel"
 
+EXTRA_OEMAKE += "TARGET_SUPPORT=${BASEMACHINE}"
+
 ENABLED_TARGET_PLATFORMS = "pebble-le"
 
-EXTRA_OEMAKE += "TARGET_SUPPORT=${BASEMACHINE}"
+# Install start_dsp_le into /usr/sbin/initscripts for all machines
+START_DSP_LE_DIR = "${sbindir}/initscripts"
 
 # Disable parallel make
 PARALLEL_MAKE = ""
@@ -81,13 +84,13 @@ do_strip_and_sign_modules() {
 }
 
 do_install() {
-  install -d ${D}${sysconfdir}/initscripts
+  install -d ${D}${START_DSP_LE_DIR}
   install -d ${D}${systemd_unitdir}/system/multi-user.target.wants/
   install -d ${D}/include/linux
   install -d ${D}/usr/include
   install -d ${D}${libdir}/modules/
   cp -rf ${WORKSPACE}/vendor/qcom/opensource/dsp-kernel/include/uapi/ ${D}/usr/include
-  install -m 755 ${WORKDIR}/start_dsp_le ${D}${sysconfdir}/initscripts
+  install -m 755 ${WORKDIR}/start_dsp_le ${D}${START_DSP_LE_DIR}
 
   if [ "${@ '1' if d.getVar('TARGET_BOARD_PLATFORM') in d.getVar('ENABLED_TARGET_PLATFORMS').split() else '0'}" = "1" ]; then
       cp -rp ${WORKDIR}/vendor/qcom/opensource/dsp-kernel/frpc-adsprpc.ko ${D}${libdir}/modules/frpc-adsprpc.ko
@@ -98,6 +101,8 @@ do_install() {
   fi
 
   install -m 0644 ${WORKDIR}/dsp.service -D ${D}${systemd_unitdir}/system/dsp.service
+  sed -i "s|/etc/initscripts/start_dsp_le|${START_DSP_LE_DIR}/start_dsp_le|g" \
+    ${D}${systemd_unitdir}/system/dsp.service
   ln -sf ${systemd_unitdir}/system/dsp.service ${D}${systemd_unitdir}/system/multi-user.target.wants/dsp.service
 }
 
@@ -119,7 +124,7 @@ python () {
 }
 
 FILES:${PN} += "${sysconfdir}/*"
-FILES:${PN} += "/etc/initscripts/start_dsp_le"
+FILES:${PN} += "${START_DSP_LE_DIR}/start_dsp_le"
 FILES:${PN} += "${libdir}/modules/*"
 FILES:${PN} += "${systemd_unitdir}/system/dsp.service"
 FILES:${PN} += "${systemd_unitdir}/system/multi-user.target.wants/dsp.service"
