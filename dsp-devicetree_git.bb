@@ -12,12 +12,13 @@ S = "${WORKDIR}/vendor/qcom/opensource/dsp-devicetree"
 do_configure[depends] = "virtual/kernel:do_shared_workdir"
 
 KERNEL_VERSION = "${@get_kernelversion_headers('${STAGING_KERNEL_BUILDDIR}')}"
+KERNEL_KIT = "${@'${KERNEL_PREBUILT_PATH}' if d.getVar('MACHINE_USES_KERNEL_PREBUILTS') == 'True' else '${STAGING_KERNEL_BUILDDIR}'}"
 
 EXTRA_OEMAKE += "TARGET_SUPPORT=${BASEMACHINE}"
 
 ENABLED_TARGET_PLATFORMS = "pebble-le"
 
-DEPENDS = "rsync-native coreutils-native"
+DEPENDS = " virtual/kernel rsync-native coreutils-native"
 
 # Disable parallel make
 PARALLEL_MAKE = ""
@@ -40,7 +41,7 @@ do_compile() {
     EXT_MODULES=${EXT_MODULES} \
     ROOTDIR=${WORKSPACE}/ \
     MODULE_OUT=${S} \
-    KERNEL_KIT=${KERNEL_OUT_PATH}/ \
+    KERNEL_KIT=${KERNEL_KIT}/ \
     OUT_DIR=temp_out_dir \
     ./build/build_module.sh dtbs
 }
