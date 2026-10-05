@@ -28,6 +28,8 @@ PARALLEL_MAKE = ""
 # Disable parallel make
 PARALLEL_MAKE = "-j1"
 
+MODULE_SIGN_HASH ?= "sha1"
+
 STRIP_VERSION = "${@bb.utils.contains('MACHINE_FEATURES', 'qti-vm-target', '${KP_STRIP_VERSION}', '9.3.0', d)}"
 SIGN_PATH = "${@bb.utils.contains('MACHINE_FEATURES', 'qti-vm-target', 'dist', '../msm-kernel/scripts', d)}"
 CERT_PATH = "${@bb.utils.contains('MACHINE_FEATURES', 'qti-vm-target', 'dist', '../msm-kernel/certs', d)}"
@@ -74,7 +76,7 @@ do_strip_and_sign_modules() {
         --strip-debug ${S}/frpc-trusted-adsprpc.ko
 
   LD_LIBRARY_PATH=${LD_PATH} \
-  ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file sha1 ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
+  ${KERNEL_PREBUILT_PATH}/${SIGN_PATH}/sign-file ${MODULE_SIGN_HASH} ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.pem \
   ${KERNEL_PREBUILT_PATH}/${CERT_PATH}/signing_key.x509 ${S}/frpc-trusted-adsprpc.ko
 }
 
