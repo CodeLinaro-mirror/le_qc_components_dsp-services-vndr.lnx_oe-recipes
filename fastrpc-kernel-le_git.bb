@@ -15,8 +15,6 @@ do_configure[depends] += "virtual/kernel:do_shared_workdir"
 
 FILESPATH   =+ "${WORKSPACE}:"
 SRC_URI     =  "file://vendor/qcom/opensource/dsp-kernel/"
-SRC_URI     += "file://start_dsp_le"
-SRC_URI     += "file://dsp.service"
 
 S = "${WORKDIR}/vendor/qcom/opensource/dsp-kernel"
 
@@ -43,20 +41,17 @@ do_compile() {
 }
 
 do_install() {
-  install -d ${D}${sysconfdir}/initscripts
-  install -d ${D}${systemd_unitdir}/system/multi-user.target.wants/
-  install -d ${D}/${includedir}/linux
+  install -d ${D}${includedir}/linux
+  install -d ${D}${nonarch_base_libdir}/modules/${KERNEL_VERSION}
+  install -d ${D}${sysconfdir}/modules-load.d
 
-  install -m 0755 ${S}/include/linux/fastrpc.h ${D}/${includedir}/linux
-  install -m 755 ${WORKDIR}/start_dsp_le ${D}${sysconfdir}/initscripts
-  sed -i 's/frpc-trusted-adsprpc/frpc-adsprpc/g' ${D}${sysconfdir}/initscripts/start_dsp_le
-  install -m 0755 ${S}/frpc-adsprpc.ko -D ${WORKDIR}/${base_libdir}/modules/${KERNEL_VERSION}/frpc-adsprpc.ko
+  install -m 0755 ${S}/include/linux/fastrpc.h ${D}${includedir}/linux
+  install -m 0755 ${S}/frpc-adsprpc.ko \
+        -D ${D}${nonarch_base_libdir}/modules/${KERNEL_VERSION}/frpc-adsprpc.ko
 
-  install -m 0755 ${S}/frpc-adsprpc.ko -D ${D}${libdir}/modules/frpc-adsprpc.ko
-  install -m 0644 ${WORKDIR}/dsp.service -D ${D}${systemd_unitdir}/system/dsp.service
-  ln -sf ${systemd_unitdir}/system/dsp.service ${D}${systemd_unitdir}/system/multi-user.target.wants/dsp.service
+  echo "frpc-adsprpc" > ${D}${sysconfdir}/modules-load.d/frpc_adsprpc.conf
 
-  install -m 0644 ${S}/Module.symvers -D ${D}${base_libdir}/modules/${KERNEL_VERSION}/fastrpc-kernel/Module.symvers
+  install -m 0644 ${S}/Module.symvers -D ${D}${nonarch_base_libdir}/modules/${KERNEL_VERSION}/fastrpc-kernel/Module.symvers
 }
 
 do_deploy() {
@@ -69,9 +64,7 @@ do_deploy() {
 addtask do_deploy after do_install
 
 FILES:${PN} += "${sysconfdir}/*"
-FILES:${PN} += "/etc/initscripts/start_dsp_le"
-FILES:${PN} += "${libdir}/modules/*"
-FILES:${PN} += "${systemd_unitdir}/system/dsp.service"
-FILES:${PN} += "${systemd_unitdir}/system/multi-user.target.wants/dsp.service"
-FILES:${PN}-dev += "/include"
-FILES:${PN}-dev += "/include/linux"
+FILES:${PN} += "${nonarch_base_libdir}/modules/${KERNEL_VERSION}/*"
+FILES:${PN} += "${sysconfdir}/modules-load.d/frpc_adsprpc.conf"
+FILES:${PN}-dev += "${includedir}"
+FILES:${PN}-dev += "${includedir}/linux"
