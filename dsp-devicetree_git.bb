@@ -1,5 +1,5 @@
 DESCRIPTION       = "Fastrpc devicetree"
-LICENSE           = "GPL-2.0"
+LICENSE           = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://Makefile;md5=febcda0bf58d4266ffa5a125675c3fc3"
 
 inherit linux-kernel-base deploy
@@ -7,7 +7,7 @@ inherit linux-kernel-base deploy
 FILESPATH   =+ "${WORKSPACE}:"
 SRC_URI     =  "file://vendor/qcom/opensource/dsp-devicetree"
 
-S = "${WORKDIR}/vendor/qcom/opensource/dsp-devicetree"
+S = "${UNPACKDIR}/vendor/qcom/opensource/dsp-devicetree"
 
 do_configure[depends] = "virtual/kernel:do_shared_workdir"
 
@@ -16,7 +16,7 @@ KERNEL_KIT = "${@'${KERNEL_PREBUILT_PATH}' if d.getVar('MACHINE_USES_KERNEL_PREB
 
 EXTRA_OEMAKE += "TARGET_SUPPORT=${BASEMACHINE}"
 
-ENABLED_TARGET_PLATFORMS = "pebble-le"
+ENABLED_TARGET_PLATFORMS = "pebble-le kalama-le"
 
 DEPENDS = " virtual/kernel rsync-native coreutils-native"
 

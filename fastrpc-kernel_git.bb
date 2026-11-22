@@ -1,5 +1,5 @@
 DESCRIPTION = "Fastrpc Kernel drivers"
-LICENSE = "GPL-2.0"
+LICENSE = "GPL-2.0-only"
 LIC_FILES_CHKSUM = "file://include/linux/fastrpc.h;beginline=1;endline=4;md5=acb731fae05ccd6f44205970f6e3abed"
 
 SUMMARY = "adsprpc-kernel libraries"
@@ -18,11 +18,11 @@ SRC_URI     =  "file://vendor/qcom/opensource/dsp-kernel/"
 SRC_URI     += "file://start_dsp_le"
 SRC_URI     += "file://dsp.service"
 
-S = "${WORKDIR}/vendor/qcom/opensource/dsp-kernel"
+S = "${UNPACKDIR}/vendor/qcom/opensource/dsp-kernel"
 
 EXTRA_OEMAKE += "TARGET_SUPPORT=${BASEMACHINE}"
 
-ENABLED_TARGET_PLATFORMS = "pebble-le"
+ENABLED_TARGET_PLATFORMS = "pebble-le kalama-le"
 
 # Install start_dsp_le into /usr/sbin/initscripts for all machines
 START_DSP_LE_DIR = "${sbindir}/initscripts"
@@ -90,7 +90,7 @@ do_install() {
   install -d ${D}/usr/include
   install -d ${D}${libdir}/modules/
   cp -rf ${WORKSPACE}/vendor/qcom/opensource/dsp-kernel/include/uapi/ ${D}/usr/include
-  install -m 755 ${WORKDIR}/start_dsp_le ${D}${START_DSP_LE_DIR}
+  install -m 755 ${UNPACKDIR}/start_dsp_le ${D}${START_DSP_LE_DIR}
 
   if [ "${@ '1' if d.getVar('TARGET_BOARD_PLATFORM') in d.getVar('ENABLED_TARGET_PLATFORMS').split() else '0'}" = "1" ]; then
       cp -rp ${WORKDIR}/vendor/qcom/opensource/dsp-kernel/frpc-adsprpc.ko ${D}${libdir}/modules/frpc-adsprpc.ko
@@ -100,7 +100,7 @@ do_install() {
       chown 0:0 ${D}${libdir}/modules/frpc-trusted-adsprpc.ko
   fi
 
-  install -m 0644 ${WORKDIR}/dsp.service -D ${D}${systemd_unitdir}/system/dsp.service
+  install -m 0644 ${UNPACKDIR}/dsp.service -D ${D}${systemd_unitdir}/system/dsp.service
   sed -i "s|/etc/initscripts/start_dsp_le|${START_DSP_LE_DIR}/start_dsp_le|g" \
     ${D}${systemd_unitdir}/system/dsp.service
   ln -sf ${systemd_unitdir}/system/dsp.service ${D}${systemd_unitdir}/system/multi-user.target.wants/dsp.service
@@ -108,7 +108,7 @@ do_install() {
 
 do_deploy() {
   if [ "${@ '1' if d.getVar('TARGET_BOARD_PLATFORM') in d.getVar('ENABLED_TARGET_PLATFORMS').split() else '0'}" = "1" ]; then
-      cp -rp ${S}/frpc-adsprpc.ko ${DEPLOYDIR}/
+      cp -rp ${WORKDIR}/vendor/qcom/opensource/dsp-kernel/frpc-adsprpc.ko ${DEPLOYDIR}/
   else
       cp -rp ${WORKDIR}/frpc-trusted-adsprpc.ko ${DEPLOYDIR}/
   fi
