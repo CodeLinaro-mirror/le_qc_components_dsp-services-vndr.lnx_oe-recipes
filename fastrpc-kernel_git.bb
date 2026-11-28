@@ -50,6 +50,16 @@ do_configure() {
 do_compile() {
   cd ${WORKSPACE}/kernel-${PREFERRED_VERSION_linux-msm}/kernel_platform  &&
 
+  # build_module.sh runs 'ln -fs ../../vendor' here, which fails if a stale
+  # real 'vendor' directory exists. Remove it if it holds only links/dirs.
+  if [ -d vendor ] && [ ! -L vendor ]; then
+    if [ -n "$(find vendor -type f -print -quit)" ]; then
+      bbfatal "kernel_platform/vendor is a directory with regular files; expected a symlink to ../../vendor"
+    fi
+    bbwarn "Removing stale kernel_platform/vendor directory"
+    rm -rf vendor
+  fi
+
   BUILD_CONFIG=${KERNEL_BUILD_CONFIG} \
   EXT_MODULES=../../vendor/qcom/opensource/dsp-kernel \
   ENABLE_DDK_BUILD=${DDK_BUILD} \
